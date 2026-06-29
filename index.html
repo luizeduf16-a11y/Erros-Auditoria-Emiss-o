@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Erro — Consolidadora</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e5e5e5;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .campo:last-child { margin-bottom: 0; }
+    label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #111;
+      background: #fafafa;
+      outline: none;
+      transition: border 0.15s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #111;
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 72px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-submit {
+      width: 100%;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover { background: #333; }
+    .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+
+    .btn-wa {
+      width: 100%;
+      background: #25d366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-wa:hover { background: #1ebe5d; }
+
+    .msg-erro {
+      font-size: 12px;
+      color: #c0392b;
+      background: #fdecea;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .sucesso {
+      text-align: center;
+      padding: 2rem 1rem;
+      display: none;
+    }
+
+    .sucesso .icon { font-size: 48px; margin-bottom: 12px; }
+    .sucesso h2 { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 6px; }
+    .sucesso p { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+
+    .btn-novo {
+      background: #f0f0f0;
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .loading { display: none; text-align: center; padding: 1rem; font-size: 13px; color: #888; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid #ddd;
+      border-top-color: #111;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 420px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>🔴 Registro de Erro</h1>
+    <p>Consolidadora registrada incorretamente</p>
+  </div>
+
+  <div class="card" id="form-card">
+    <div id="msg-erro" class="msg-erro"></div>
+
+    <div class="grid2">
+      <div class="campo">
+        <label>Pedido</label>
+        <input id="pedido" type="text" placeholder="902580">
+      </div>
+      <div class="campo">
+        <label>LOC</label>
+        <input id="loc" type="text" placeholder="SGPIRO" style="text-transform:uppercase;">
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="campo">
+        <label>Emissor</label>
+        <input id="emissor" type="text" placeholder="Nome do emissor">
+      </div>
+      <div class="campo">
+        <label>Tag</label>
+        <input id="tag" type="text" placeholder="#errojunho">
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Observação</label>
+      <textarea id="obs" placeholder="Descreva o erro ou informações adicionais..."></textarea>
+    </div>
+
+    <div class="loading" id="loading"><span class="spinner"></span> Enviando...</div>
+
+    <button class="btn-submit" id="btn-enviar" onclick="enviar()">Registrar erro</button>
+    <button class="btn-wa" id="btn-wa" onclick="enviarWa()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Enviar pelo WhatsApp
+    </button>
+  </div>
+
+  <div class="card sucesso" id="sucesso">
+    <div class="icon">✅</div>
+    <h2>Erro registrado!</h2>
+    <p>Os dados foram gravados na planilha com sucesso.</p>
+    <button class="btn-wa" id="btn-wa-sucesso" style="margin-bottom:8px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Compartilhar também no WhatsApp
+    </button>
+    <button class="btn-novo" onclick="novoErro()">Registrar outro erro</button>
+  </div>
+
+</div>
+
+<script>
+  // ⚙️ COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxsKFaFCPF9dNYrHDJC8YfidB4Q8nGfEX7q8d7bNPD8a6SuAdDwaT4TR2D8etDfogb/exec';
+
+  let ultimoTexto = '';
+
+  function validar() {
+    const pedido = document.getElementById('pedido').value.trim();
+    const loc = document.getElementById('loc').value.trim();
+    const emissor = document.getElementById('emissor').value.trim();
+    return pedido && loc && emissor;
+  }
+
+  function montarTexto() {
+    const pedido = document.getElementById('pedido').value.trim();
+    const loc = document.getElementById('loc').value.trim().toUpperCase();
+    const emissor = document.getElementById('emissor').value.trim();
+    const tag = document.getElementById('tag').value.trim();
+    const obs = document.getElementById('obs').value.trim();
+
+    return [
+      `🔴 *ERRO DE REGISTRO${tag ? ' — ' + tag : ''}*`,
+      ``,
+      `📋 *Pedido:* ${pedido}`,
+      `🔑 *LOC:* ${loc}`,
+      `👤 *Emissor:* ${emissor}`,
+      obs ? `📝 *Obs:* ${obs}` : ''
+    ].filter(l => l !== '').join('\n');
+  }
+
+  function enviarWa() {
+    const msg = document.getElementById('msg-erro');
+    if (!validar()) {
+      msg.textContent = 'Preencha Pedido, LOC e Emissor antes de enviar.';
+      msg.style.display = 'block';
+      return;
+    }
+    msg.style.display = 'none';
+    window.open('https://wa.me/?text=' + encodeURIComponent(montarTexto()), '_blank');
+  }
+
+  async function enviar() {
+    const msg = document.getElementById('msg-erro');
+    if (!validar()) {
+      msg.textContent = 'Preencha Pedido, LOC e Emissor.';
+      msg.style.display = 'block';
+      return;
+    }
+    msg.style.display = 'none';
+
+    const pedido = document.getElementById('pedido').value.trim();
+    const loc = document.getElementById('loc').value.trim().toUpperCase();
+    const emissor = document.getElementById('emissor').value.trim();
+    const tag = document.getElementById('tag').value.trim();
+    const obs = document.getElementById('obs').value.trim();
+
+    ultimoTexto = montarTexto();
+
+    document.getElementById('btn-enviar').disabled = true;
+    document.getElementById('btn-wa').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+
+    const params = new URLSearchParams({ pedido, loc, emissor, tag, obs });
+
+    try {
+      await fetch(SCRIPT_URL + '?' + params.toString(), { method: 'GET', mode: 'no-cors' });
+      document.getElementById('form-card').style.display = 'none';
+      document.getElementById('sucesso').style.display = 'block';
+      document.getElementById('btn-wa-sucesso').onclick = () => {
+        window.open('https://wa.me/?text=' + encodeURIComponent(ultimoTexto), '_blank');
+      };
+    } catch (e) {
+      msg.textContent = 'Erro ao enviar. Tente novamente.';
+      msg.style.display = 'block';
+      document.getElementById('btn-enviar').disabled = false;
+      document.getElementById('btn-wa').style.display = 'flex';
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+
+  function novoErro() {
+    ['pedido','loc','emissor','tag','obs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btn-enviar').disabled = false;
+    document.getElementById('btn-wa').style.display = 'flex';
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('msg-erro').style.display = 'none';
+    document.getElementById('sucesso').style.display = 'none';
+    document.getElementById('form-card').style.display = 'block';
+  }
+</script>
+</body>
+</html>
